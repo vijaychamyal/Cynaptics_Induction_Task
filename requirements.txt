@@ -1,0 +1,5 @@
+# PyTorch uses NumPy for its tensor conversion support.
+numpy==2.3.5
+requests>=2.32.5,<3
+tokenizers==0.22.2
+torch==2.8.0

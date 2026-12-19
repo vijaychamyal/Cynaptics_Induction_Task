@@ -1,42 +1,48 @@
-<img src="Images/cynaptics_logo.jpg" alt="Cynaptics Club Logo" width="150"/>
+# Tiny Shakespeare Transformer in PyTorch
 
-# Cynaptics Induction Tasks March 2026
+I built a decoder-only language model in PyTorch for [Task 1 of the Cynaptics Club induction at IIT Indore](https://github.com/ASR-CuriousOne/Cynaptics_Induction_Task/blob/bde5570d2937265b85b833093456f6e469986474/Task1/README.md). The model learns to predict the next token in a play. It uses a byte-level BPE tokenizer and trains from randomly initialized weights.
 
-We are the Cynaptics Club of IIT Indore, the AI/ML enthusiasts' hub, and we're excited to present you with our induction task!
+I implemented [causal self-attention, multi-head attention and the decoder blocks](Task1/model.py) using PyTorch layers. The model has **1,579,192 trainable parameters** with a vocabulary of 3,000 tokens.
 
-Submission guidelines and detailed explanations for each task can be found in their respective task folders. Best of luck, and we look forward to your innovative solutions!
+## Run the project
 
+From the repository root, create an environment with Python 3.12 and install the dependencies.
 
-# Task 1
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
 
-## Make your own GPT: The "Glorified Autocomplete" (GPT-2 Pretraining)
+# Optional on Linux without a GPU, uncomment the next line for CPU-only PyTorch.
+# python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+```
 
-Build a scaled-down, **decoder-only Transformer** (GPT-2 style) from scratch using **PyTorch** and train it on the [Tiny Shakespeare] dataset. The goal is to autocomplete the text — essentially a highly complex autocomplete.**The model architecture should be based on GPT-2 but you are free modify it.**
+Run all three scripts from `Task1/`. They read and write files relative to the working directory.
 
-### Core Deliverables
-1. **Data Loader** — Tokenize the dataset into input/target pairs (shifted by one token).
-2. **Transformer Architecture** — Masked Self-Attention, Multi-Head Attention, Feed-Forward Networks, Positional & Token Embeddings.
-3. **Pretraining Loop** — Train with Cross-Entropy Loss over multiple epochs.
-4. **Text Generation** — Sample from the model's probability distribution to generate Shakespeare-esque text.
+```bash
+cd Task1
+python dataloader.py
+python tokenizer.py
+python train.py
+```
 
-> **Note:** You have to attempt Task-1 before moving to Task 2.
+The first two scripts download [Tiny Shakespeare](https://github.com/karpathy/char-rnn/tree/master/data/tinyshakespeare) and train the tokenizer. The training script runs 5,000 optimization steps, saves the final weights to `shakespeare_model.pt` and generates 500 new tokens. Training uses CUDA when available and falls back to CPU.
 
-Full details, milestones, and submission guidelines are in the [Task 1 folder](./Task1/).
+Keep `shakespeare_tokenizer.json` with its matching weights. Running `train.py` again starts a fresh model and overwrites the checkpoint.
 
-# Task 2 (Optional)
+## What the model learned
 
-## Fine-Tune GPT-2: The "Instruction Follower" (Supervised Fine-Tuning)
+In the [recorded training run](docs/training-run.png), the lowest logged validation loss was **4.0775 at step 2,500**. Training loss kept falling after that, while validation loss rose to 4.2132 by the last evaluation. This suggests overfitting. Saving the lowest-loss checkpoint would make it possible to compare samples from the two stages.
 
-Take the pretrained **[GPT-2 base (124M)](https://huggingface.co/openai-community/gpt2)** model from Hugging Face and fine-tune it on the **[Alpaca](https://huggingface.co/datasets/tatsu-lab/alpaca)** instruction-following dataset. The goal is to transform a generic language model into an assistant that can follow instructions and generate helpful responses.
+An excerpt from the same run shows the model picking up speaker labels and dialogue formatting.
 
-### Core Deliverables
-1. **Dataset Preparation** — Load and format the Alpaca dataset using the standard prompt template.
-2. **Model Loading** — Load the pretrained GPT-2 model and tokenizer from Hugging Face.
-3. **Fine-Tuning Loop** — Train (SFT) the model with Cross-Entropy Loss on the formatted instruction data.
-4. **Inference** — Generate assistant-style responses from new instruction prompts.
+```text
+MONTAGUE:
+And so I am I, my lord.
 
-Full details, milestones, and submission guidelines are in the [Task 2 folder](./Task2/).
+PRINCE EDWARD:
+Under your grace, I would hear this,
+Nor I have deserved it.
+```
 
-
-# Deadlines
-Deadline for submission of both Task 1 and Task 2 will be **10th April EOD**, via a google form that will be circulated soon.
+[Model design, training settings and more sample output](Task1/README.md)
